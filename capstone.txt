@@ -1,0 +1,13 @@
+Django News Management System - Capstone Project
+
+GitHub Repository: https://github.com/MathekoTauu/News-Management-System.git
+
+This repository contains a complete Django-based news management system with:
+- Role-based authentication (Admin, Editor, Viewer)
+- RESTful API with Django REST Framework
+- Comprehensive documentation with Sphinx
+- Docker containerization for cross-platform deployment
+- Multi-database support (SQLite, PostgreSQL, MariaDB)
+
+Project completed as part of Software Engineering coursework.
+Date: September 29, 2025
