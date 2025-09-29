@@ -12,7 +12,7 @@ import django
 
 # Add the project root to the Python path
 sys.path.insert(0, os.path.abspath('..'))
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'news_project.settings')
+os.environ['DJANGO_SETTINGS_MODULE'] = 'news_project.settings'
 django.setup()
 
 # -- Project information -----------------------------------------------------
