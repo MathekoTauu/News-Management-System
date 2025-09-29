@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .article-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        color: white;
+        padding: 3rem 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .article-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #333;
+    }
+    
+    .article-meta {
+        border-left: 4px solid #667eea;
+        padding-left: 1rem;
+        margin: 2rem 0;
+    }
+    
+    .social-share {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+    }
+    
+    .related-article {
+        transition: transform 0.3s ease;
+    }
+    
+    .related-article:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Main Article Content -->
+        <div class="col-lg-8">
+            <!-- Article Header -->
+            <div class="article-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold mb-3">{{ article.title }}</h1>
+                        <div class="d-flex align-items-center flex-wrap">
+                            <span class="badge bg-white text-primary me-3 px-3 py-2">
+                                <i class="fas fa-user me-1"></i>{{ article.journalist.get_full_name|default:article.journalist.username }}
+                            </span>
+                            <span class="badge bg-white text-primary me-3 px-3 py-2">
+                                <i class="fas fa-calendar me-1"></i>{{ article.created_at|date:"F j, Y" }}
+                            </span>
+                            {% if article.publisher %}
+                            <span class="badge bg-white text-primary px-3 py-2">
+                                <i class="fas fa-building me-1"></i>{{ article.publisher.name }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="bg-white bg-opacity-25 rounded-circle p-3 d-inline-block">
+                            <i class="fas fa-newspaper fa-3x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Article Content -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="article-content">
+                        {{ article.content|safe }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Article Meta Information -->
+            <div class="article-meta">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">
+                            <i class="fas fa-info-circle me-2"></i>Article Information
+                        </h6>
+                        <p class="mb-1"><strong>Status:</strong> 
+                            <span class="badge bg-{% if article.status == 'published' %}success{% elif article.status == 'approved' %}info{% elif article.status == 'submitted' %}warning{% else %}secondary{% endif %}">
+                                {{ article.get_status_display }}
+                            </span>
+                        </p>
+                        <p class="mb-1"><strong>Created:</strong> {{ article.created_at|date:"F j, Y g:i A" }}</p>
+                        {% if article.updated_at != article.created_at %}
+                        <p class="mb-1"><strong>Last Updated:</strong> {{ article.updated_at|date:"F j, Y g:i A" }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if article.publisher %}
+                        <h6 class="text-muted mb-2">
+                            <i class="fas fa-building me-2"></i>Publisher Information
+                        </h6>
+                        <p class="mb-1"><strong>{{ article.publisher.name }}</strong></p>
+                        {% if article.publisher.website %}
+                        <p class="mb-1">
+                            <a href="{{ article.publisher.website }}" target="_blank" class="text-decoration-none">
+                                <i class="fas fa-external-link-alt me-1"></i>Visit Website
+                            </a>
+                        </p>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Sharing -->
+            {% if can_share %}
+            <div class="social-share">
+                <h6 class="mb-3">
+                    <i class="fas fa-share-alt me-2"></i>Share This Article
+                </h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="https://twitter.com/intent/tweet?text={{ article.title|urlencode }}&url={{ request.build_absolute_uri }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm">
+                        <i class="fab fa-twitter me-1"></i>Twitter
+                    </a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm">
+                        <i class="fab fa-facebook me-1"></i>Facebook
+                    </a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm">
+                        <i class="fab fa-linkedin me-1"></i>LinkedIn
+                    </a>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="copyToClipboard()">
+                        <i class="fas fa-copy me-1"></i>Copy Link
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Author Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-user me-2"></i>About the Author
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 d-inline-block mb-3">
+                        <i class="fas fa-user fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold">{{ article.journalist.get_full_name|default:article.journalist.username }}</h6>
+                    <p class="text-muted small mb-3">{{ article.journalist.get_role_display }}</p>
+                    {% if article.journalist.email %}
+                    <a href="mailto:{{ article.journalist.email }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-envelope me-1"></i>Contact Author
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Related Articles -->
+            {% if related_articles %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-newspaper me-2"></i>Related Articles
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    {% for related in related_articles %}
+                    <div class="p-3 border-bottom related-article">
+                        <h6 class="mb-2">
+                            <a href="{% url 'article-detail' related.pk %}" class="text-decoration-none">
+                                {{ related.title|truncatechars:60 }}
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>{{ related.created_at|date:"M j, Y" }}
+                            {% if related.journalist %}
+                            · <i class="fas fa-user me-1"></i>{{ related.journalist.username }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Navigation Actions -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'article-list' %}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Articles
+                        </a>
+                        {% if user.is_authenticated and user.role in 'journalist,editor' and user == article.journalist or user.role == 'editor' %}
+                        <a href="{% url 'article-update' article.pk %}" class="btn btn-outline-warning">
+                            <i class="fas fa-edit me-2"></i>Edit Article
+                        </a>
+                        {% endif %}
+                        {% if user.is_authenticated and user.role in 'editor,administrator' %}
+                        <a href="{% url 'social-media-post-article' article.pk %}" class="btn btn-outline-info">
+                            <i class="fab fa-twitter me-2"></i>Share on Social
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        alert('Article link copied to clipboard!');
+    }, function(err) {
+        console.error('Could not copy text: ', err);
+    });
+}
+</script>
+{% endblock %}

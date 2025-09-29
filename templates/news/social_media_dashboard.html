@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fab fa-twitter me-2"></i>
+            Social Media Management
+        </h1>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-dashboard me-1"></i>Dashboard
+        </a>
+    </div>
+
+    <!-- Connection Test Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-plug me-2"></i>
+                Connection Status
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if test_results %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Twitter Connection</h6>
+                        {% if test_results.twitter.success %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-1"></i>
+                                {{ test_results.twitter.message }}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                {{ test_results.twitter.message }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted">Click "Test Connections" to check social media platform status.</p>
+            {% endif %}
+            
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" name="test_connections" class="btn btn-primary">
+                    <i class="fas fa-check-double me-1"></i>
+                    Test Connections
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manual Posting Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-share-alt me-2"></i>
+                Manual Article Posting
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if post_result %}
+                <div class="alert alert-{% if post_result.overall_success %}success{% else %}danger{% endif %}">
+                    <h6>Posting Results:</h6>
+                    <ul class="mb-0">
+                        {% for message in post_result.messages %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            
+            <p class="text-muted mb-3">
+                Select a published article to post manually to social media platforms.
+            </p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-8">
+                        <select name="article_id" class="form-select" required>
+                            <option value="">Select an article to post...</option>
+                            {% for article in recent_articles %}
+                                <option value="{{ article.id }}">
+                                    {{ article.title }} 
+                                    ({{ article.published_at|date:"M d, Y" }})
+                                    {% if article.publisher %} - {{ article.publisher.name }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" name="post_article" class="btn btn-success">
+                            <i class="fab fa-twitter me-1"></i>
+                            Post to Social Media
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Configuration Guide -->
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-cog me-2"></i>
+                Configuration Guide
+            </h5>
+        </div>
+        <div class="card-body">
+            <h6>Twitter API Setup</h6>
+            <ol>
+                <li>Create a Twitter Developer account at <a href="https://developer.twitter.com/" target="_blank">developer.twitter.com</a></li>
+                <li>Create a new app and generate API keys</li>
+                <li>Update your Django settings with the following credentials:</li>
+            </ol>
+            
+            <div class="bg-light p-3 rounded">
+                <code>
+                    TWITTER_CONSUMER_KEY = "your_api_key"<br>
+                    TWITTER_CONSUMER_SECRET = "your_api_secret_key"<br>
+                    TWITTER_ACCESS_TOKEN = "your_access_token"<br>
+                    TWITTER_ACCESS_TOKEN_SECRET = "your_access_token_secret"<br>
+                    TWITTER_BEARER_TOKEN = "your_bearer_token"<br>
+                    SOCIAL_MEDIA_AUTO_POST = True
+                </code>
+            </div>
+            
+            <div class="mt-3">
+                <h6>Auto-Posting</h6>
+                <p class="mb-0">
+                    When <code>SOCIAL_MEDIA_AUTO_POST = True</code>, articles will automatically be posted to social media when they are published.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Articles Table -->
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-newspaper me-2"></i>
+                Recent Published Articles
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if recent_articles %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Publisher</th>
+                                <th>Published</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for article in recent_articles %}
+                            <tr>
+                                <td>
+                                    <strong>{{ article.title|truncatechars:50 }}</strong>
+                                    <br>
+                                    <small class="text-muted">by {{ article.journalist.get_full_name|default:article.journalist.username }}</small>
+                                </td>
+                                <td>
+                                    {% if article.publisher %}
+                                        <span class="badge bg-secondary">{{ article.publisher.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">No Publisher</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ article.published_at|date:"M d, Y H:i" }}</small>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary post-article-btn" 
+                                            data-article-id="{{ article.id }}" 
+                                            data-article-title="{{ article.title }}">
+                                        <i class="fab fa-twitter me-1"></i>Post
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No published articles found.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle individual article posting
+    document.querySelectorAll('.post-article-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const articleId = this.dataset.articleId;
+            const articleTitle = this.dataset.articleTitle;
+            
+            if (confirm(`Post "${articleTitle}" to social media?`)) {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Posting...';
+                this.disabled = true;
+                
+                fetch(`/social-media/post/${articleId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Successfully posted to social media!');
+                    } else {
+                        alert('Failed to post: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while posting.');
+                })
+                .finally(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

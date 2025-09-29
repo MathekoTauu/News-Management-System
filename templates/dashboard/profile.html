@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="mb-0">Profile</h2>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+                <p class="card-text">Role: {{ user.get_role_display }}</p>
+                <p class="card-text">Email: {{ user.email }}</p>
+                <hr>
+                <h5>Subscriptions</h5>
+                <p><strong>Publishers:</strong>
+                    {% for publisher in user.subscribed_publishers.all %}
+                        {{ publisher.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}None{% endfor %}
+                </p>
+                <p><strong>Journalists:</strong>
+                    {% for journalist in user.subscribed_journalists.all %}
+                        {{ journalist.get_full_name|default:journalist.username }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}None{% endfor %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

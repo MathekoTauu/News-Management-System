@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">{% if object %}Edit{% else %}Create{% endif %} Article</h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Article
+                        </button>
+                        {% if user.role == 'journalist' and not object.pk %}
+                            <button type="submit" name="submit_for_review" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-1"></i>Save & Submit for Review
+                            </button>
+                        {% endif %}
+                        <div class="btn-group">
+                            <a href="{% url 'article-list' %}" class="btn btn-secondary">
+                                <i class="fas fa-list me-1"></i>Back to Articles
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-dashboard me-1"></i>Return to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

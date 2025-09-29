@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirm Publisher Deletion
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action cannot be undone. All associated articles and newsletters will be affected.
+                    </div>
+                    
+                    <div class="publisher-preview bg-light p-3 rounded mb-4">
+                        <h5 class="text-primary">{{ object.name }}</h5>
+                        {% if object.website %}
+                            <p class="mb-1">
+                                <i class="fas fa-external-link-alt me-1"></i>
+                                <a href="{{ object.website }}" target="_blank">{{ object.website }}</a>
+                            </p>
+                        {% endif %}
+                        {% if object.email %}
+                            <p class="mb-1">
+                                <i class="fas fa-envelope me-1"></i>{{ object.email }}
+                            </p>
+                        {% endif %}
+                        {% if object.established_date %}
+                            <p class="mb-1">
+                                <i class="fas fa-calendar me-1"></i>Established {{ object.established_date|date:"M d, Y" }}
+                            </p>
+                        {% endif %}
+                        {% if object.description %}
+                            <p class="mb-2">{{ object.description|truncatewords:30 }}</p>
+                        {% endif %}
+                        <p class="mb-0">
+                            <span class="badge bg-primary">{{ object.get_published_articles_count }} articles</span>
+                            <span class="badge bg-info">{{ object.editors.count }} editors</span>
+                            <span class="badge bg-success">{{ object.journalists.count }} journalists</span>
+                        </p>
+                    </div>
+                    
+                    <p class="mb-4">
+                        Are you sure you want to delete the publisher "<strong>{{ object.name }}</strong>"?
+                    </p>
+                    
+                    {% if object.get_published_articles_count > 0 %}
+                        <div class="alert alert-danger">
+                            <strong>Impact Warning:</strong> This publisher has {{ object.get_published_articles_count }} published article{{ object.get_published_articles_count|pluralize }}. 
+                            Deleting this publisher may affect these articles.
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="fas fa-trash me-1"></i>
+                            Yes, Delete Publisher
+                        </button>
+                    </form>
+                    <a href="{% url 'publisher-list' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-1"></i>
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to Dashboard Button -->
+<div class="container mt-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-dashboard me-1"></i>
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

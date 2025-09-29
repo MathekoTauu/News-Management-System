@@ -1,0 +1,485 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+    
+    .stat-card {
+        border-radius: 15px;
+        border: none;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .role-icon {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+    }
+    
+    .action-card {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .action-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .dashboard-header {
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    
+    .gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .gradient-danger {
+        background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+    }
+    
+    .gradient-info {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+</style>
+
+<!-- Modern Dashboard Header -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg dashboard-header {% if user.role == 'journalist' %}gradient-primary{% elif user.role == 'editor' %}gradient-success{% elif user.role == 'administrator' %}gradient-danger{% else %}gradient-info{% endif %}">
+            <div class="card-body text-white p-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-white bg-opacity-25 p-3 me-4">
+                                {% if user.role == 'journalist' %}
+                                    <i class="fas fa-pen-nib fa-2x text-white"></i>
+                                {% elif user.role == 'editor' %}
+                                    <i class="fas fa-edit fa-2x text-white"></i>
+                                {% elif user.role == 'administrator' %}
+                                    <i class="fas fa-crown fa-2x text-white"></i>
+                                {% else %}
+                                    <i class="fas fa-user fa-2x text-white"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h1 class="display-4 fw-bold mb-2">Welcome back, {{ user.username }}!</h1>
+                                <p class="lead mb-0 opacity-75">
+                                    <i class="fas fa-badge-check me-2"></i>{{ user.get_role_display }} Dashboard
+                                </p>
+                            </div>
+                        </div>
+                        <p class="mb-0 opacity-75">
+                            {% if user.role == 'journalist' %}
+                                Create compelling stories and manage your articles with our powerful content management tools.
+                            {% elif user.role == 'editor' %}
+                                Review submissions, manage publishers, and oversee the editorial workflow.
+                            {% elif user.role == 'administrator' %}
+                                Full system control with comprehensive management capabilities.
+                            {% else %}
+                                Discover and read the latest news from our featured publishers and journalists.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="d-inline-block">
+                            <div class="rounded-circle bg-white bg-opacity-25 p-4 mb-3">
+                                <i class="fas fa-calendar-alt fa-3x text-white"></i>
+                            </div>
+                            <h5 class="fw-bold">{{ "now"|date:"F j, Y" }}</h5>
+                            <p class="small opacity-75">{{ "now"|date:"l" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Statistics Cards -->
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-card">
+            <div class="card-body text-center p-4">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 d-inline-block mb-3">
+                    <i class="fas fa-newspaper fa-2x text-primary"></i>
+                </div>
+                <h3 class="fw-bold text-primary mb-2">{{ total_articles }}</h3>
+                <h6 class="text-muted mb-0">Total Articles</h6>
+                <small class="text-success"><i class="fas fa-arrow-up me-1"></i>+12% this month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-card">
+            <div class="card-body text-center p-4">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 d-inline-block mb-3">
+                    <i class="fas fa-building fa-2x text-success"></i>
+                </div>
+                <h3 class="fw-bold text-success mb-2">{{ publisher_count }}</h3>
+                <h6 class="text-muted mb-0">Publishers</h6>
+                <small class="text-info"><i class="fas fa-users me-1"></i>Active partnerships</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-card">
+            <div class="card-body text-center p-4">
+                <div class="rounded-circle bg-info bg-opacity-10 p-3 d-inline-block mb-3">
+                    <i class="fas fa-user-tie fa-2x text-info"></i>
+                </div>
+                <h3 class="fw-bold text-info mb-2">{{ journalist_count }}</h3>
+                <h6 class="text-muted mb-0">Journalists</h6>
+                <small class="text-warning"><i class="fas fa-star me-1"></i>Contributing writers</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role-specific content sections -->
+        
+        {% if user.role == 'journalist' %}
+        <!-- Journalist Content Creation Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient text-white border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-white bg-opacity-25 p-2 me-3">
+                                <i class="fas fa-pen-nib text-white"></i>
+                            </div>
+                            <h5 class="mb-0 fw-bold">Content Creation Studio</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="p-4 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 h-100 hover-card">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-plus-circle fa-3x text-success mb-3"></i>
+                                        <h5 class="fw-bold text-success">Create New Article</h5>
+                                        <p class="text-muted small">Write and publish your next story</p>
+                                    </div>
+                                    <a href="{% url 'article-create' %}" class="btn btn-success btn-lg w-100 shadow-sm">
+                                        <i class="fas fa-plus me-2"></i>New Article
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-4 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25 h-100 hover-card">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-envelope fa-3x text-info mb-3"></i>
+                                        <h5 class="fw-bold text-info">Create Newsletter</h5>
+                                        <p class="text-muted small">Engage your audience with updates</p>
+                                    </div>
+                                    <a href="{% url 'newsletter-create' %}" class="btn btn-info btn-lg w-100 shadow-sm">
+                                        <i class="fas fa-newspaper me-2"></i>New Newsletter
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Article Management Section -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-file-alt me-2 text-primary"></i>My Articles Overview
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <h3 class="fw-bold text-secondary">{{ user_draft_count }}</h3>
+                                    <span class="badge bg-secondary px-3 py-2">
+                                        <i class="fas fa-edit me-1"></i>Draft{{ user_draft_count|pluralize }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <h3 class="fw-bold text-warning">{{ user_submitted_count }}</h3>
+                                    <span class="badge bg-warning px-3 py-2">
+                                        <i class="fas fa-clock me-1"></i>Submitted
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <h3 class="fw-bold text-success">{{ user_published_count }}</h3>
+                                <span class="badge bg-success px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i>Published
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'article-list' %}?journalist={{ user.id }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-list me-2"></i>View All My Articles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-tools me-2 text-success"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'newsletter-list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-envelope me-2"></i>Manage Newsletters
+                            </a>
+                            <a href="{% url 'article-list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-search me-2"></i>Browse All Articles
+                            </a>
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-user me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% elif user.role == 'editor' %}
+        <!-- Editor Management Dashboard -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient text-white border-0" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-white bg-opacity-25 p-2 me-3">
+                                <i class="fas fa-check-circle text-white"></i>
+                            </div>
+                            <h5 class="mb-0 fw-bold">Editorial Control Center</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-3">
+                                <div class="p-4 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 h-100 hover-card text-center">
+                                    <i class="fas fa-clipboard-check fa-3x text-primary mb-3"></i>
+                                    <h6 class="fw-bold text-primary mb-2">Review Articles</h6>
+                                    <p class="text-muted small mb-3">Approve and manage submissions</p>
+                                    <a href="{% url 'editor-dashboard' %}" class="btn btn-primary w-100 shadow-sm">
+                                        <i class="fas fa-eye me-1"></i>Review Queue
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-4 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25 h-100 hover-card text-center">
+                                    <i class="fas fa-building fa-3x text-info mb-3"></i>
+                                    <h6 class="fw-bold text-info mb-2">Publishers</h6>
+                                    <p class="text-muted small mb-3">Manage publishing partners</p>
+                                    <a href="{% url 'publisher-list' %}" class="btn btn-info w-100 shadow-sm">
+                                        <i class="fas fa-building me-1"></i>Manage Publishers
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-4 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 h-100 hover-card text-center">
+                                    <i class="fab fa-twitter fa-3x text-warning mb-3"></i>
+                                    <h6 class="fw-bold text-warning mb-2">Social Media</h6>
+                                    <p class="text-muted small mb-3">Manage social publishing</p>
+                                    <a href="{% url 'social-media-dashboard' %}" class="btn btn-warning w-100 shadow-sm">
+                                        <i class="fab fa-twitter me-1"></i>Social Center
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-4 rounded-3 bg-secondary bg-opacity-10 border border-secondary border-opacity-25 h-100 hover-card text-center">
+                                    <i class="fas fa-list fa-3x text-secondary mb-3"></i>
+                                    <h6 class="fw-bold text-secondary mb-2">All Articles</h6>
+                                    <p class="text-muted small mb-3">Browse complete archive</p>
+                                    <a href="{% url 'article-list' %}" class="btn btn-secondary w-100 shadow-sm">
+                                        <i class="fas fa-list me-1"></i>View All
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Editorial Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-tasks me-2 text-warning"></i>Editorial Queue Status
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 d-inline-block mb-2">
+                                        <i class="fas fa-clock text-warning fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-warning mb-1">Pending Review</h6>
+                                    <small class="text-muted">Articles awaiting approval</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <div class="rounded-circle bg-info bg-opacity-10 p-3 d-inline-block mb-2">
+                                        <i class="fas fa-check text-info fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-info mb-1">Ready to Publish</h6>
+                                    <small class="text-muted">Approved content ready</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="rounded-circle bg-success bg-opacity-10 p-3 d-inline-block mb-2">
+                                    <i class="fas fa-rocket text-success fa-2x"></i>
+                                </div>
+                                <h6 class="fw-bold text-success mb-1">Published Today</h6>
+                                <small class="text-muted">Content went live</small>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'editor-dashboard' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-eye me-2"></i>Access Review Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-cogs me-2 text-success"></i>Management Tools
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-3">
+                            <a href="{% url 'publisher-create' %}" class="btn btn-outline-info">
+                                <i class="fas fa-plus me-2"></i>Create Publisher
+                            </a>
+                            <a href="{% url 'newsletter-list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-envelope me-2"></i>Manage Newsletters
+                            </a>
+                            <a href="{% url 'social-media-dashboard' %}" class="btn btn-outline-warning">
+                                <i class="fab fa-twitter me-2"></i>Social Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% elif user.role == 'administrator' %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-crown me-2"></i>Administrator Panel
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <a href="{% url 'publisher-list' %}" class="btn btn-primary btn-lg w-100 mb-3">
+                                    <i class="fas fa-building me-1"></i>Publishers
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'article-list' %}" class="btn btn-info btn-lg w-100 mb-3">
+                                    <i class="fas fa-newspaper me-1"></i>All Articles
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'newsletter-list' %}" class="btn btn-warning btn-lg w-100 mb-3">
+                                    <i class="fas fa-envelope me-1"></i>Newsletters
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'social-media-dashboard' %}" class="btn btn-success btn-lg w-100 mb-3">
+                                    <i class="fab fa-twitter me-1"></i>Social Media
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-book-reader me-2"></i>Reader Dashboard
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a href="{% url 'article-list' %}" class="btn btn-primary btn-lg w-100 mb-3">
+                                    <i class="fas fa-newspaper me-1"></i>Browse Articles
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'newsletter-list' %}" class="btn btn-info btn-lg w-100 mb-3">
+                                    <i class="fas fa-envelope me-1"></i>Subscribe to Newsletters
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <h2>Recent Articles</h2>
+        <ul class="list-group">
+            {% for article in recent_articles %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <strong>{{ article.title }}</strong> by {{ article.journalist.get_full_name|default:article.journalist.username }}
+                    {% if article.publisher %} | {{ article.publisher.name }}{% endif %}
+                </span>
+                <span class="badge bg-{% if article.status == 'approved' %}success{% else %}warning{% endif %}">
+                    {{ article.get_status_display }}
+                </span>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No recent articles.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

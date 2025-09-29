@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-6 mb-4">Editor Dashboard</h1>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-bg-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending Review</h5>
+                            <h2 class="card-text">{{ pending_articles_count }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title">Approved Today</h5>
+                            <h2 class="card-text">{{ approved_today_count }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-bg-danger">
+                        <div class="card-body">
+                            <h5 class="card-title">Rejected Today</h5>
+                            <h2 class="card-text">{{ rejected_today_count }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Articles</h5>
+                            <h2 class="card-text">{{ total_articles_count }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter and Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Filter Articles</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="get" class="row g-3">
+                                <div class="col-md-3">
+                                    <select name="status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="submitted" {% if request.GET.status == 'submitted' %}selected{% endif %}>Submitted for Review</option>
+                                        <option value="approved" {% if request.GET.status == 'approved' %}selected{% endif %}>Approved</option>
+                                        <option value="published" {% if request.GET.status == 'published' %}selected{% endif %}>Published</option>
+                                        <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                        <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="journalist" class="form-select">
+                                        <option value="">All Journalists</option>
+                                        {% for journalist in journalists %}
+                                        <option value="{{ journalist.id }}" {% if request.GET.journalist == journalist.id|stringformat:'s' %}selected{% endif %}>
+                                            {{ journalist.get_full_name|default:journalist.username }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="publisher" class="form-select">
+                                        <option value="">All Publishers</option>
+                                        {% for publisher in publishers %}
+                                        <option value="{{ publisher.id }}" {% if request.GET.publisher == publisher.id|stringformat:'s' %}selected{% endif %}>
+                                            {{ publisher.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Articles for Review -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Articles for Review</h5>
+                            <small class="text-muted">{{ articles.count }} articles found</small>
+                        </div>
+                        <div class="card-body">
+                            {% for article in articles %}
+                            <div class="border rounded p-3 mb-3 
+                                {% if article.status == 'submitted' %}border-warning bg-warning-subtle
+                                {% elif article.status == 'approved' %}border-success bg-success-subtle
+                                {% elif article.status == 'rejected' %}border-danger bg-danger-subtle
+                                {% elif article.status == 'published' %}border-info bg-info-subtle
+                                {% else %}border-secondary bg-light{% endif %}">
+                                
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h6 class="mb-1">
+                                            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#articleModal{{ article.id }}">
+                                                {{ article.title }}
+                                            </a>
+                                        </h6>
+                                        <p class="text-muted mb-1">
+                                            By {{ article.journalist.get_full_name|default:article.journalist.username }}
+                                            {% if article.publisher %} | {{ article.publisher.name }}{% endif %}
+                                        </p>
+                                        <p class="mb-1">{{ article.content|truncatewords:20|striptags }}</p>
+                                        <small class="text-muted">
+                                            Created: {{ article.created_at|date:"M d, Y H:i" }}
+                                            {% if article.approved_at %}
+                                            | Approved: {{ article.approved_at|date:"M d, Y H:i" }} by {{ article.approved_by.get_full_name|default:article.approved_by.username }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <span class="badge 
+                                            {% if article.status == 'submitted' %}bg-warning
+                                            {% elif article.status == 'approved' %}bg-success
+                                            {% elif article.status == 'rejected' %}bg-danger
+                                            {% elif article.status == 'published' %}bg-info
+                                            {% else %}bg-secondary{% endif %} mb-2">
+                                            {{ article.get_status_display }}
+                                        </span>
+                                        <br>
+                                        
+                                        {% if article.status == 'submitted' %}
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-sm btn-success" onclick="approveArticle({{ article.id }})">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger" onclick="rejectArticle({{ article.id }})">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        </div>
+                                        {% elif article.status == 'approved' %}
+                                        <button type="button" class="btn btn-sm btn-info" onclick="publishArticle({{ article.id }})">
+                                            <i class="fas fa-globe"></i> Publish
+                                        </button>
+                                        {% endif %}
+                                        
+                                        <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-bs-toggle="modal" data-bs-target="#articleModal{{ article.id }}">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {% if article.rejection_reason %}
+                                <div class="mt-2 p-2 bg-danger-subtle border border-danger rounded">
+                                    <strong>Rejection Reason:</strong> {{ article.rejection_reason }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">No articles found matching your criteria.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Article Detail Modals -->
+{% for article in articles %}
+<div class="modal fade" id="articleModal{{ article.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ article.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <strong>Author:</strong> {{ article.journalist.get_full_name|default:article.journalist.username }}<br>
+                    {% if article.publisher %}<strong>Publisher:</strong> {{ article.publisher.name }}<br>{% endif %}
+                    <strong>Status:</strong> <span class="badge bg-secondary">{{ article.get_status_display }}</span><br>
+                    <strong>Created:</strong> {{ article.created_at|date:"M d, Y H:i" }}<br>
+                    {% if article.summary %}
+                    <strong>Summary:</strong> {{ article.summary }}<br>
+                    {% endif %}
+                    {% if article.tags %}
+                    <strong>Tags:</strong> {{ article.tags }}<br>
+                    {% endif %}
+                </div>
+                <div class="content">
+                    {{ article.content|safe }}
+                </div>
+            </div>
+            <div class="modal-footer">
+                {% if article.status == 'submitted' %}
+                <button type="button" class="btn btn-success" onclick="approveArticle({{ article.id }})">
+                    <i class="fas fa-check"></i> Approve
+                </button>
+                <button type="button" class="btn btn-danger" onclick="rejectArticle({{ article.id }})">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                {% elif article.status == 'approved' %}
+                <button type="button" class="btn btn-info" onclick="publishArticle({{ article.id }})">
+                    <i class="fas fa-globe"></i> Publish
+                </button>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Rejection Reason Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reject Article</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="rejectArticleId" name="article_id">
+                    <div class="mb-3">
+                        <label for="rejectionReason" class="form-label">Reason for Rejection:</label>
+                        <textarea class="form-control" id="rejectionReason" name="reason" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitRejection()">Reject Article</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveArticle(articleId) {
+    if (confirm('Are you sure you want to approve this article?')) {
+        fetch(`/editor/approve/${articleId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while approving the article.');
+        });
+    }
+}
+
+function rejectArticle(articleId) {
+    document.getElementById('rejectArticleId').value = articleId;
+    document.getElementById('rejectionReason').value = '';
+    new bootstrap.Modal(document.getElementById('rejectModal')).show();
+}
+
+function submitRejection() {
+    const form = document.getElementById('rejectForm');
+    const formData = new FormData(form);
+    const articleId = formData.get('article_id');
+    const reason = formData.get('reason');
+    
+    fetch(`/editor/reject/${articleId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: reason })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while rejecting the article.');
+    });
+}
+
+function publishArticle(articleId) {
+    if (confirm('Are you sure you want to publish this article?')) {
+        fetch(`/editor/publish/${articleId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while publishing the article.');
+        });
+    }
+}
+</script>
+{% endblock %}

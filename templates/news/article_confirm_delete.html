@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirm Article Deletion
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action cannot be undone.
+                    </div>
+                    
+                    <div class="article-preview bg-light p-3 rounded mb-4">
+                        <h5 class="text-primary">{{ object.title }}</h5>
+                        <p class="text-muted mb-2">
+                            <small>
+                                By {{ object.journalist.get_full_name|default:object.journalist.username }}
+                                {% if object.publisher %} | {{ object.publisher.name }}{% endif %}
+                                | Created {{ object.created_at|date:"M d, Y" }}
+                            </small>
+                        </p>
+                        <p class="mb-2">{{ object.content|truncatewords:50|striptags }}</p>
+                        <span class="badge bg-{% if object.status == 'published' %}success{% elif object.status == 'approved' %}info{% elif object.status == 'submitted' %}warning{% else %}secondary{% endif %}">
+                            {{ object.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <p class="mb-4">
+                        Are you sure you want to delete the article "<strong>{{ object.title }}</strong>"?
+                    </p>
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="fas fa-trash me-1"></i>
+                            Yes, Delete Article
+                        </button>
+                    </form>
+                    <a href="{% url 'article-list' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-1"></i>
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to Dashboard Button -->
+<div class="container mt-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-dashboard me-1"></i>
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

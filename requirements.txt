@@ -1,0 +1,22 @@
+# Core Django requirements
+Django==5.2.6
+djangorestframework==3.16.1
+django-ckeditor==6.7.3
+django-bootstrap5==25.2
+django-filter==25.1
+
+# Database
+# mysqlclient==2.2.0  # Uncomment for MySQL/MariaDB
+
+# Social Media Integration
+tweepy==4.14.0
+
+# Development and utilities
+sqlparse==0.5.3
+
+# Optional: Development tools (uncomment if needed)
+# coverage==7.3.2
+# django-debug-toolbar==4.2.0
+# black==23.9.1
+# flake8==6.1.0
+# isort==5.12.0
