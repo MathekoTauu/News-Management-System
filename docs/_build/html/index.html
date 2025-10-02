@@ -1,0 +1,215 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Django News Management System Documentation &mdash; Django News Management System 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Models Documentation" href="models.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            Django News Management System
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Models Documentation</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">Django News Management System</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Django News Management System Documentation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="django-news-management-system-documentation">
+<h1>Django News Management System Documentation<a class="headerlink" href="#django-news-management-system-documentation" title="Link to this heading"></a></h1>
+<p>Welcome to the Django News Management System documentation.</p>
+<p>This system provides a comprehensive news management platform with role-based access control,
+article creation and approval workflows, publisher management, and social media integration.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Models Documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="models.html#core-models">Core Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#news-models">News Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#model-relationships">Model Relationships</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#database-schema">Database Schema</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Role-Based Authentication</strong>: Support for readers, journalists, and editors with appropriate permissions</p></li>
+<li><p><strong>Article Management</strong>: Full CRUD operations with approval workflow</p></li>
+<li><p><strong>Publisher Management</strong>: Organization and publisher relationship management</p></li>
+<li><p><strong>Social Media Integration</strong>: Automatic posting to Twitter with Tweepy</p></li>
+<li><p><strong>Rich Text Editing</strong>: CKEditor integration for article content</p></li>
+<li><p><strong>Dashboard Interface</strong>: Role-specific dashboards with statistics and quick actions</p></li>
+<li><p><strong>Responsive Design</strong>: Bootstrap 5 with modern UI components</p></li>
+</ul>
+</section>
+<section id="user-roles">
+<h2>User Roles<a class="headerlink" href="#user-roles" title="Link to this heading"></a></h2>
+<section id="reader">
+<h3>Reader<a class="headerlink" href="#reader" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>View published articles</p></li>
+<li><p>Subscribe to publishers and journalists</p></li>
+<li><p>Access basic dashboard with reading statistics</p></li>
+</ul>
+</section>
+<section id="journalist">
+<h3>Journalist<a class="headerlink" href="#journalist" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Create and edit own articles</p></li>
+<li><p>Submit articles for editor approval</p></li>
+<li><p>Manage draft content</p></li>
+<li><p>View own article statistics</p></li>
+</ul>
+</section>
+<section id="editor">
+<h3>Editor<a class="headerlink" href="#editor" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Approve/reject article submissions</p></li>
+<li><p>Manage publishers and assignments</p></li>
+<li><p>Full article management capabilities</p></li>
+<li><p>Access social media posting features</p></li>
+<li><p>System oversight and user management</p></li>
+</ul>
+</section>
+</section>
+<section id="technical-stack">
+<h2>Technical Stack<a class="headerlink" href="#technical-stack" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Framework</strong>: Django 5.2.6</p></li>
+<li><p><strong>Database</strong>: SQLite (development), supports MySQL/MariaDB</p></li>
+<li><p><strong>Frontend</strong>: Bootstrap 5, Font Awesome icons</p></li>
+<li><p><strong>Rich Text</strong>: CKEditor</p></li>
+<li><p><strong>API</strong>: Django REST Framework</p></li>
+<li><p><strong>Social Media</strong>: Tweepy for Twitter integration</p></li>
+<li><p><strong>Authentication</strong>: Custom user model with role-based permissions</p></li>
+</ul>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p>Install requirements:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">r</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>
+</pre></div>
+</div>
+</li>
+<li><p>Run migrations:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">migrate</span>
+</pre></div>
+</div>
+</li>
+<li><p>Create superuser:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">createsuperuser</span>
+</pre></div>
+</div>
+</li>
+<li><p>Set up user groups:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">setup_groups</span>
+</pre></div>
+</div>
+</li>
+<li><p>Run development server:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">runserver</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<p>The application will be available at <a class="reference external" href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a></p>
+</section>
+</section>
+<section id="indices-and-tables">
+<h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h1>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="models.html" class="btn btn-neutral float-right" title="Models Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Django News Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
